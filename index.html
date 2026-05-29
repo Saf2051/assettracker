@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>MedAssetOS | Hospital Asset Operations</title>
+    <title>MedAssetOS | Medical Asset Tracker</title>
     <meta
       name="description"
-      content="A hospital asset operations platform for QR-coded medical devices, AI search, facility maps, shipment requests, supplier service, consumables, and PO generation."
+      content="A hospital asset operations app for QR-coded medical devices, AI search, facility maps, shipment requests, supplier tickets, consumables, and purchase orders."
     />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -23,12 +23,12 @@
         <span>MedAssetOS</span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#platform">Platform</a>
-        <a href="#dashboard">Dashboard</a>
-        <a href="#workflows">Workflows</a>
-        <a href="#suppliers">Suppliers</a>
+        <a href="#app" data-open-view="overview">App</a>
+        <a href="#app" data-open-view="assets">Assets</a>
+        <a href="#app" data-open-view="shipments">Shipments</a>
+        <a href="#app" data-open-view="procurement">Procurement</a>
       </nav>
-      <a class="header-action" href="#demo">Request Demo</a>
+      <button class="header-action" id="seedButton" type="button">Reset Demo Data</button>
     </header>
 
     <main id="top">
@@ -40,85 +40,57 @@
         />
         <div class="hero-overlay"></div>
         <div class="hero-content">
-          <p class="eyebrow">Medical device ERP for every facility</p>
-          <h1 id="hero-title">Track, move, repair, and replenish clinical assets.</h1>
+          <p class="eyebrow">Hospital asset operating system</p>
+          <h1 id="hero-title">Run medical devices like an ERP.</h1>
           <p class="hero-copy">
-            One operating system for QR-coded devices, facility maps, AI-powered asset lookup,
-            inter-site shipments, supplier service tickets, consumables, and purchase orders.
+            Track QR-coded equipment, find assets with AI-style search, map devices by facility,
+            move assets between sites, contact suppliers, replenish consumables, and draft POs.
           </p>
           <div class="hero-actions">
-            <a class="button primary" href="#dashboard">View Dashboard</a>
-            <a class="button secondary" href="#workflows">Explore Workflows</a>
+            <a class="button primary" href="#app">Open Admin App</a>
+            <button class="button secondary" id="printLabelsButton" type="button">Print QR Labels</button>
           </div>
           <dl class="hero-metrics" aria-label="Platform metrics">
             <div>
-              <dt>18k</dt>
+              <dt id="metricAssets">0</dt>
               <dd>tracked assets</dd>
             </div>
             <div>
-              <dt>42%</dt>
-              <dd>faster recovery</dd>
+              <dt id="metricService">0</dt>
+              <dd>service items</dd>
             </div>
             <div>
-              <dt>9</dt>
-              <dd>active facilities</dd>
+              <dt id="metricPOs">0</dt>
+              <dd>draft POs</dd>
             </div>
           </dl>
         </div>
       </section>
 
-      <section class="platform-band" id="platform">
-        <div class="section-heading">
-          <p class="eyebrow">Odoo-style operations for healthcare assets</p>
-          <h2>Everything biomedical, facilities, purchasing, and practice managers need in one place.</h2>
-        </div>
-        <div class="capability-grid">
-          <article>
-            <span class="icon">QR</span>
-            <h3>QR asset registry</h3>
-            <p>Log pumps, monitors, scopes, carts, analyzers, and leased equipment with QR labels and full chain-of-custody.</p>
-          </article>
-          <article>
-            <span class="icon">AI</span>
-            <h3>AI asset finder</h3>
-            <p>Ask natural questions like “find available infusion pumps near ICU” and jump straight to location and status.</p>
-          </article>
-          <article>
-            <span class="icon">FM</span>
-            <h3>Facility map</h3>
-            <p>See device clusters by floor, room, department, calibration state, and ready-for-use status.</p>
-          </article>
-          <article>
-            <span class="icon">PO</span>
-            <h3>Consumables purchasing</h3>
-            <p>Convert par-level alerts into supplier-ready POs for tubing, electrodes, filters, cuffs, and single-use kits.</p>
-          </article>
-        </div>
-      </section>
-
-      <section class="dashboard-section" id="dashboard">
-        <div class="dashboard-shell">
+      <section class="app-shell-section" id="app">
+        <div class="app-shell">
           <aside class="sidebar" aria-label="Admin modules">
             <div class="sidebar-logo">MedAssetOS</div>
-            <button class="side-item active" type="button">Assets</button>
-            <button class="side-item" type="button">Facility Map</button>
-            <button class="side-item" type="button">Shipments</button>
-            <button class="side-item" type="button">Suppliers</button>
-            <button class="side-item" type="button">Purchase Orders</button>
+            <button class="side-item active" data-view="overview" type="button">Overview</button>
+            <button class="side-item" data-view="assets" type="button">Assets</button>
+            <button class="side-item" data-view="map" type="button">Facility Map</button>
+            <button class="side-item" data-view="shipments" type="button">Shipments</button>
+            <button class="side-item" data-view="suppliers" type="button">Suppliers</button>
+            <button class="side-item" data-view="procurement" type="button">Procurement</button>
           </aside>
 
           <div class="admin-panel">
             <div class="admin-topbar">
               <div>
                 <p class="eyebrow">Admin dashboard</p>
-                <h2>Live asset command center</h2>
+                <h2 id="viewTitle">Live asset command center</h2>
               </div>
               <label class="ai-search">
                 <span>AI</span>
                 <input
                   id="assetSearch"
                   type="search"
-                  value="Find portable ultrasound available for transfer"
+                  value="Find ready infusion pumps in ICU"
                   aria-label="AI asset search"
                 />
               </label>
@@ -127,148 +99,265 @@
             <div class="kpi-row" aria-label="Dashboard KPI summary">
               <article>
                 <span>Ready assets</span>
-                <strong>2,846</strong>
-                <small>+136 this week</small>
+                <strong id="readyCount">0</strong>
+                <small>Available for patient care</small>
               </article>
               <article>
                 <span>Needs service</span>
-                <strong>184</strong>
-                <small>27 supplier tickets</small>
+                <strong id="serviceCount">0</strong>
+                <small>PM due or broken</small>
               </article>
               <article>
                 <span>Open transfers</span>
-                <strong>39</strong>
-                <small>8 urgent requests</small>
+                <strong id="shipmentCount">0</strong>
+                <small>Site-to-site requests</small>
               </article>
               <article>
                 <span>Low consumables</span>
-                <strong>61</strong>
-                <small>$42.8k suggested POs</small>
+                <strong id="lowStockCount">0</strong>
+                <small>Ready for PO creation</small>
               </article>
             </div>
 
-            <div class="workspace-grid">
-              <section class="asset-table" aria-labelledby="assets-title">
-                <div class="panel-heading">
-                  <h3 id="assets-title">Tagged assets</h3>
-                  <button class="small-button" type="button">Scan QR</button>
-                </div>
-                <div class="table">
-                  <div class="table-row table-head">
-                    <span>Asset</span>
-                    <span>Location</span>
-                    <span>Status</span>
-                    <span>Action</span>
+            <section class="view active" id="overviewView" data-view-panel="overview">
+              <div class="workspace-grid">
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>AI asset finder</h3>
+                    <button class="small-button" id="runSearchButton" type="button">Run Search</button>
                   </div>
-                  <div class="table-row">
-                    <span>GE Ultrasound Vivid iq</span>
-                    <span>North Tower / Cardiology</span>
-                    <span class="status ready">Ready</span>
-                    <button type="button">Transfer</button>
-                  </div>
-                  <div class="table-row">
-                    <span>Baxter Sigma Spectrum</span>
-                    <span>West Wing / ICU</span>
-                    <span class="status due">PM due</span>
-                    <button type="button">Ticket</button>
-                  </div>
-                  <div class="table-row">
-                    <span>Philips IntelliVue MX450</span>
-                    <span>South Clinic / Room 12</span>
-                    <span class="status transit">In transit</span>
-                    <button type="button">Track</button>
-                  </div>
-                </div>
-              </section>
+                  <p class="panel-copy" id="aiSummary">
+                    Type a request above, such as "find portable ultrasound ready for transfer."
+                  </p>
+                  <div class="result-list" id="searchResults"></div>
+                </article>
 
-              <section class="map-panel" aria-labelledby="map-title">
-                <div class="panel-heading">
-                  <h3 id="map-title">Facility map</h3>
-                  <span>Level 03</span>
-                </div>
-                <div class="facility-map" aria-label="Facility map mockup">
-                  <div class="room room-a">ICU<span>38</span></div>
-                  <div class="room room-b">OR<span>22</span></div>
-                  <div class="room room-c">ED<span>64</span></div>
-                  <div class="room room-d">SPD<span>19</span></div>
-                  <div class="map-pin pin-one"></div>
-                  <div class="map-pin pin-two"></div>
-                  <div class="map-pin pin-three"></div>
-                </div>
-              </section>
-            </div>
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Today</h3>
+                    <span id="todayDate"></span>
+                  </div>
+                  <div class="activity-list" id="activityList"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="view" id="assets" data-view-panel="assets">
+              <div class="two-column">
+                <form class="panel form-panel" id="assetForm">
+                  <div class="panel-heading">
+                    <h3>Add asset</h3>
+                    <span>QR-ready</span>
+                  </div>
+                  <label>
+                    Asset name
+                    <input name="name" required placeholder="Infusion Pump Sigma Spectrum" />
+                  </label>
+                  <label>
+                    Manufacturer
+                    <input name="manufacturer" required placeholder="Baxter" />
+                  </label>
+                  <label>
+                    Serial number
+                    <input name="serial" required placeholder="SN-48291" />
+                  </label>
+                  <label>
+                    Facility
+                    <select name="facility">
+                      <option>North Tower</option>
+                      <option>West Wing</option>
+                      <option>South Clinic</option>
+                      <option>Ambulatory Practice</option>
+                    </select>
+                  </label>
+                  <label>
+                    Department / room
+                    <input name="location" required placeholder="ICU / Room 304" />
+                  </label>
+                  <label>
+                    Status
+                    <select name="status">
+                      <option>Ready</option>
+                      <option>PM Due</option>
+                      <option>Broken</option>
+                      <option>In Transit</option>
+                    </select>
+                  </label>
+                  <button class="button primary" type="submit">Create Asset + QR</button>
+                </form>
+
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Asset registry</h3>
+                    <button class="small-button" id="scanButton" type="button">Scan / Lookup</button>
+                  </div>
+                  <div class="table" id="assetTable"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="view" id="map" data-view-panel="map">
+              <div class="workspace-grid">
+                <article class="panel map-panel">
+                  <div class="panel-heading">
+                    <h3>Facility map</h3>
+                    <select id="facilityFilter" aria-label="Facility filter">
+                      <option>All Facilities</option>
+                      <option>North Tower</option>
+                      <option>West Wing</option>
+                      <option>South Clinic</option>
+                      <option>Ambulatory Practice</option>
+                    </select>
+                  </div>
+                  <div class="facility-map" id="facilityMap" aria-label="Facility map"></div>
+                </article>
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Map assets</h3>
+                    <span>live list</span>
+                  </div>
+                  <div class="result-list" id="mapAssetList"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="view" id="shipments" data-view-panel="shipments">
+              <div class="two-column">
+                <form class="panel form-panel" id="shipmentForm">
+                  <div class="panel-heading">
+                    <h3>Create shipment request</h3>
+                    <span>Site A to Site B</span>
+                  </div>
+                  <label>
+                    Asset
+                    <select name="assetId" id="shipmentAssetSelect"></select>
+                  </label>
+                  <label>
+                    From site
+                    <input name="fromSite" required value="North Tower" />
+                  </label>
+                  <label>
+                    To site
+                    <input name="toSite" required value="South Clinic" />
+                  </label>
+                  <label>
+                    Priority
+                    <select name="priority">
+                      <option>Routine</option>
+                      <option>Urgent</option>
+                      <option>STAT</option>
+                    </select>
+                  </label>
+                  <button class="button primary" type="submit">Create Shipment</button>
+                </form>
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Open shipments</h3>
+                    <span>chain of custody</span>
+                  </div>
+                  <div class="result-list" id="shipmentList"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="view" id="suppliers" data-view-panel="suppliers">
+              <div class="two-column">
+                <form class="panel form-panel" id="ticketForm">
+                  <div class="panel-heading">
+                    <h3>Contact supplier</h3>
+                    <span>repair ticket</span>
+                  </div>
+                  <label>
+                    Asset
+                    <select name="assetId" id="ticketAssetSelect"></select>
+                  </label>
+                  <label>
+                    Supplier
+                    <select name="supplier">
+                      <option>Baxter Support</option>
+                      <option>GE HealthCare Service</option>
+                      <option>Philips Biomedical</option>
+                      <option>Stryker Field Service</option>
+                    </select>
+                  </label>
+                  <label>
+                    Issue
+                    <textarea name="issue" required placeholder="Describe the failure, alarm, damage, or PM need."></textarea>
+                  </label>
+                  <button class="button primary" type="submit">Open Supplier Ticket</button>
+                </form>
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Supplier tickets</h3>
+                    <span>warranty-ready</span>
+                  </div>
+                  <div class="result-list" id="ticketList"></div>
+                </article>
+              </div>
+            </section>
+
+            <section class="view" id="procurement" data-view-panel="procurement">
+              <div class="two-column">
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Consumables</h3>
+                    <button class="small-button" id="generatePoButton" type="button">Generate PO</button>
+                  </div>
+                  <div class="table" id="consumableTable"></div>
+                </article>
+                <article class="panel">
+                  <div class="panel-heading">
+                    <h3>Purchase orders</h3>
+                    <span>drafts</span>
+                  </div>
+                  <div class="result-list" id="poList"></div>
+                </article>
+              </div>
+            </section>
           </div>
         </div>
       </section>
 
       <section class="workflow-section" id="workflows">
         <div class="section-heading">
-          <p class="eyebrow">Operational workflows</p>
-          <h2>From scan to shipment request to supplier resolution.</h2>
+          <p class="eyebrow">Workflow coverage</p>
+          <h2>The prototype now performs the main operating loops.</h2>
         </div>
         <div class="workflow-grid">
           <article class="workflow-card">
             <span class="step">01</span>
-            <h3>Log and label assets</h3>
-            <p>Create asset records, attach QR codes, warranty data, PM schedules, manuals, department ownership, and utilization history.</p>
+            <h3>Log assets</h3>
+            <p>Create device records with manufacturer, serial number, facility, department, room, status, and a generated asset ID.</p>
           </article>
           <article class="workflow-card">
             <span class="step">02</span>
-            <h3>Find assets with AI</h3>
-            <p>Search by need, room, modality, risk class, availability, supplier, last scan, or “nearest approved substitute.”</p>
+            <h3>Generate QR labels</h3>
+            <p>Preview printable asset tags with QR-style labels and lookup IDs for each medical device in the registry.</p>
           </article>
           <article class="workflow-card">
             <span class="step">03</span>
-            <h3>Move site to site</h3>
-            <p>Generate shipment requests from Site A to Site B with approvals, packing notes, chain-of-custody, and ETA status.</p>
+            <h3>Move equipment</h3>
+            <p>Create transfer requests from one facility to another and automatically mark the selected asset as in transit.</p>
           </article>
           <article class="workflow-card">
             <span class="step">04</span>
-            <h3>Repair and replenish</h3>
-            <p>Contact device suppliers for service, attach diagnostics, order consumables, and generate purchase orders automatically.</p>
+            <h3>Repair and order</h3>
+            <p>Open supplier service tickets and generate draft purchase orders from low-stock consumables.</p>
           </article>
         </div>
       </section>
-
-      <section class="procurement-section" id="suppliers">
-        <div class="procurement-copy">
-          <p class="eyebrow">Supplier and purchasing hub</p>
-          <h2>Close the loop when equipment breaks or supplies run low.</h2>
-          <p>
-            Route broken-device cases to approved suppliers with model, serial, QR history,
-            failure notes, photos, and warranty status. When consumables hit reorder points,
-            MedAssetOS can draft POs with preferred supplier pricing and facility cost centers.
-          </p>
-        </div>
-        <div class="po-card">
-          <div class="po-header">
-            <span>Draft PO</span>
-            <strong>PO-2026-1184</strong>
-          </div>
-          <div class="po-line">
-            <span>ECG electrodes, adult</span>
-            <strong>24 cases</strong>
-          </div>
-          <div class="po-line">
-            <span>Infusion pump tubing</span>
-            <strong>180 packs</strong>
-          </div>
-          <div class="po-line">
-            <span>HEPA filter kit</span>
-            <strong>12 kits</strong>
-          </div>
-          <button class="button primary" type="button">Generate Supplier PO</button>
-        </div>
-      </section>
-
-      <section class="demo-section" id="demo">
-        <div>
-          <p class="eyebrow">Ready for multi-site care teams</p>
-          <h2>Build the source of truth for every device, room, transfer, supplier, and order.</h2>
-        </div>
-        <a class="button primary" href="mailto:sales@example.com">Start a Demo</a>
-      </section>
     </main>
+
+    <div class="modal" id="qrModal" aria-hidden="true">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <div class="panel-heading">
+          <h3 id="modalTitle">QR asset labels</h3>
+          <button class="small-button" id="closeModalButton" type="button">Close</button>
+        </div>
+        <div class="label-grid" id="labelGrid"></div>
+        <button class="button primary" id="printModalButton" type="button">Print Labels</button>
+      </div>
+    </div>
 
     <script src="script.js"></script>
   </body>

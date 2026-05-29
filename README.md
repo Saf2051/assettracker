@@ -1,8 +1,10 @@
 # MedAssetOS
 
-A static prototype for a hospital and practice asset operations platform: QR-coded medical device logging, AI asset search, admin dashboards, facility maps, shipment requests, supplier service workflows, consumables ordering, and PO generation.
+A browser-based prototype for a hospital and practice asset operations platform: QR-coded medical device logging, AI asset search, admin dashboards, facility maps, shipment requests, supplier service workflows, consumables ordering, and PO generation.
 
 Open `index.html` in a browser to view the site.
+
+The app stores demo records in your browser with `localStorage`, so assets, shipments, tickets, and POs persist on the same computer after refresh.
 
 ## Easy Start
 
